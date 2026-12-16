@@ -1,0 +1,26 @@
+{
+  // Terminal > Run Task... (or Ctrl+Shift+P > "Tasks: Run Task")
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup",
+      "detail": "Create .venv, install packages, check ffmpeg and the Gemini key",
+      "type": "shell",
+      "command": "${workspaceFolder}\\setup.bat",
+      "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Shorts Studio",
+      "detail": "Start the web app (logs in this terminal, opens http://localhost:8000)",
+      "type": "shell",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["studio.py"],
+      "options": { "cwd": "${workspaceFolder}", "env": { "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8" } },
+      "isBackground": true,
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}

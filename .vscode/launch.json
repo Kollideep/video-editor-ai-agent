@@ -1,0 +1,72 @@
+{
+  // Run and Debug (Ctrl+Shift+D) -> pick a configuration -> F5.
+  // Needs the "Python Debugger" extension (ms-python.debugpy). Run "Setup" first (Terminal > Run Task > Setup).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Shorts Studio",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/studio.py",
+      "args": ["--no-browser"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8" },
+      // opens the browser as soon as the server prints its URL
+      "serverReadyAction": {
+        "pattern": "Shorts Studio running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "Shorts Studio (log every web request)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/studio.py",
+      "args": ["--no-browser", "--debug"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": { "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8" },
+      "serverReadyAction": {
+        "pattern": "Shorts Studio running at (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "CLI: make long video (asks for the video file)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/make_long.py",
+      "args": ["--video", "${input:videoPath}"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8" }
+    },
+    {
+      "name": "CLI: process stream (Shorts + long, asks for the video file)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/process_stream.py",
+      "args": ["--video", "${input:videoPath}"],
+      "cwd": "${workspaceFolder}",
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8" }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "videoPath",
+      "type": "promptString",
+      "description": "Path to the stream video",
+      "default": "work\\a5_VWawpOkY.mp4"
+    }
+  ]
+}

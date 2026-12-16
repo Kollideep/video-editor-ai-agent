@@ -1,0 +1,51 @@
+# Video Editor AI Agent - settings
+# Change values here instead of editing code.
+
+[channel]
+# Told to the AI judge so it knows the audience.
+description = "Hindi-English (Hinglish) GTA 6 gaming live stream channel. No facecam, voice commentary only. Audience: Indian gamers aged 15-30 who love funny fails, chaos, rage moments and crazy GTA physics."
+subtitle_script = "english_letters"   # Hinglish written in English letters, e.g. "bhai ye kya hua"
+
+[highlights]
+final_picks = 3          # Shorts to produce per stream
+candidates = 12          # moments sent to the AI judge (more = better picks, more free-tier quota used)
+min_gap_sec = 90         # two candidates must be at least this far apart
+skip_start_sec = 120     # ignore "starting soon" screen at the beginning
+skip_end_sec = 60        # ignore the outro at the end
+pre_roll_sec = 40        # preview window starts this long before the peak (setup of the moment)
+post_roll_sec = 30       # and ends this long after the peak (payoff + reaction)
+min_clip_sec = 15
+max_clip_sec = 60
+
+[highlights.weights]
+# How much each signal counts when finding candidate moments.
+loudness = 1.0   # screams, shouting, explosions
+burst = 0.8      # sudden short spikes (yelling, crashes)
+motion = 0.5     # fast on-screen action (chases, crashes)
+chat = 1.4       # live chat going crazy (best signal when available)
+
+[chat]
+delay_sec = 8    # chat reacts a few seconds AFTER the moment; shift it back by this much
+
+[ai]
+provider = "gemini"
+model = "gemini-3.5-flash"   # first choice
+fallback_models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"]   # used when the first is busy or out of free quota
+seconds_between_calls = 7    # stay under free-tier per-minute limits
+openai_model = "gpt-5.4-mini"   # used for TEXT steps (captions, chapter endings, plans) when OPENAI_API_KEY is in .env
+use_openai_for_text = false     # true = use OpenAI (needs paid credits) for captions, chapter endings, plans
+max_retries = 5
+
+[subtitles]
+enabled = false   # false = no burned-in captions (voice only; let YouTube auto-captions do it). true = burn Hinglish captions in
+whisper_model = "small"   # "small" = captions in sync with the voice (measured: base put only 68% of words on the speech, small 90%). "base" is ~2.5x faster
+
+[outro]
+seconds = 4.5
+image = ""                # optional: path to your own end-screen background (1080x1920). Empty = blurred last frame
+overlay_text = true       # animated SUBSCRIBE button, click, bell, like/comment/share icons
+channel_name = "JONES ARCADE"
+channel_handle = ""   # empty = only the channel name on the end screen
+line_top = "MAZA AAYA?"
+line_bottom = "ROZ GTA 6 KI MASTI"
+channel_photo = "assets/channel_photo.jpg"   # round photo on the end screen; empty = no photo

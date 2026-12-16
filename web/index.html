@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ffcc1a'/><path d='M12 9l12 7-12 7z' fill='%231a1500'/></svg>">
+<style>
+  :root {
+    --bg: #101216; --panel: #181b21; --field: #0d0f13; --line: #2b303a; --line2: #3b4250; --text: #eceef2; --muted: #a3aab8;
+    --accent: #ffcc1a; --ink: #1a1500; --ok: #4cd29a; --bad: #ff7a7a; --run: #74b6ff; --hook: #e61e1e;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--run); }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 18px; margin: 34px 0 12px; }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 17px; text-decoration: none; color: var(--text); margin-right: 8px; }
+  .brand b { color: var(--accent); }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; padding: 7px 12px; border-radius: 8px; }
+  nav a:hover { color: var(--text); } nav a.on { color: var(--text); background: var(--panel); }
+  #jobPill { margin-left: auto; }
+  main { max-width: 1120px; margin: 0 auto; padding: 30px 24px 100px; }
+  .form { max-width: 720px; }
+
+  .btn { border: 1px solid var(--line2); background: transparent; border-radius: 9px; padding: 8px 14px; text-decoration: none;
+         color: var(--text); display: inline-flex; align-items: center; gap: 8px; line-height: 1.4; }
+  .btn:hover { border-color: var(--muted); } .btn:disabled { opacity: .5; cursor: default; }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 650; }
+  .btn.main:hover { filter: brightness(1.07); } .btn.sm { padding: 4px 10px; font-size: 13px; border-radius: 7px; }
+  .link { background: none; border: 0; padding: 0; color: var(--run); text-decoration: underline; text-underline-offset: 3px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .grow { flex: 1; min-width: 0; }
+
+  .step { border-top: 1px solid var(--line); padding: 22px 0; }
+  .step > h3 { font-size: 17px; margin-bottom: 12px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 0 0 5px; }
+  input[type=text], textarea, select { width: 100%; background: var(--field); border: 1px solid var(--line2); border-radius: 9px; padding: 10px 12px; }
+  textarea { resize: vertical; min-height: 74px; display: block; }
+  input::placeholder, textarea::placeholder { color: #7c8393; }
+  .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; padding: 3px; margin-bottom: 12px; }
+  .seg button { border: 0; background: none; padding: 5px 14px; border-radius: 6px; color: var(--muted); }
+  .seg button[aria-pressed=true] { background: var(--line); color: var(--text); }
+  .drop { width: 100%; border: 1.5px dashed var(--line2); border-radius: 10px; background: none; padding: 26px; text-align: center; color: var(--muted); }
+  .drop.over, .drop:hover { border-color: var(--accent); color: var(--text); }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .kinds label { border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+  .kinds label:has(input:checked) { border-color: var(--accent); background: var(--panel); }
+  .kinds label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .kinds input { accent-color: var(--accent); margin: 0 8px 0 0; } .kinds span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .times { display: grid; grid-template-columns: 150px 150px; gap: 12px; }
+  .err { color: var(--bad); margin-top: 10px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; display: grid; gap: 24px; scroll-margin-top: 80px; }
+  .card.short { grid-template-columns: 250px minmax(0, 1fr); } .card.long { grid-template-columns: 420px minmax(0, 1fr); }
+  .card.flash { border-color: var(--accent); }
+  .meta { color: var(--muted); font-size: 13px; display: flex; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .meta .ok { color: var(--ok); } .meta .bad { color: var(--bad); }
+  .title { font-size: 18px !important; font-weight: 650; padding: 7px 10px !important; margin-left: -11px; width: calc(100% + 11px) !important; border-color: transparent !important; background: transparent !important; }
+  .title:hover, .title:focus { border-color: var(--line2) !important; background: var(--field) !important; }
+  .sec { margin-top: 18px; }
+  .scenes { list-style: none; margin: 0; padding: 0; }
+  .scenes li { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 10px; padding: 5px 0; align-items: start; }
+  .scenes .t { border: 0; background: none; padding: 0; text-align: left; color: var(--run); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scenes .t:hover { text-decoration: underline; } .scenes li.now { color: var(--accent); } .scenes li.now .t { color: var(--accent); }
+  .scenes.edit li { grid-template-columns: 86px 86px minmax(0, 1fr) auto; align-items: center; } .scenes.edit input { padding: 5px 8px; border-radius: 7px; }
+
+  .phone { position: relative; aspect-ratio: 9/16; background: #000; border-radius: 12px; overflow: hidden; }
+  .wide { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; }
+  .phone .bgimg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(14px) brightness(.5); }
+  .phone .cut { position: absolute; left: 0; width: 100%; top: 25.8%; height: 42.2%; object-fit: cover; background: #000; }
+  .phone .hook { position: absolute; left: 6%; right: 6%; top: 12.5%; text-align: center; font: 20px/1.35 Impact, sans-serif; text-transform: uppercase; }
+  .phone .hook span { background: var(--hook); padding: 2px 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .wide .cut, .fin { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .playbtn { position: absolute; inset: 0; border: 0; background: none; display: grid; place-items: center; width: 100%; }
+  .playbtn i { width: 58px; height: 58px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .playbtn i::after { content: ""; border-left: 18px solid var(--ink); border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 5px; }
+  .playbtn.wait i { background: rgba(0,0,0,.6); } .playbtn.wait i::after { border: 3px solid #666; border-top-color: var(--accent); border-radius: 50%; width: 24px; height: 24px; margin: 0; animation: spin 1s linear infinite; }
+  .ctl { margin-top: 8px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ctl input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .view { width: 100%; display: flex; margin-bottom: 10px; } .view button { flex: 1; padding: 5px 4px; }
+
+  .busy { border: 1px solid #31527a; background: #14202f; border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+  .msg { border-radius: 10px; padding: 10px 14px; border: 1px solid var(--line2); margin-top: 12px; } .msg.good { border-color: #2c6b50; } .msg.warn { border-color: #7a6420; } .msg.fail { border-color: #7a3434; }
+  .spin { width: 20px; height: 20px; border: 3px solid var(--line2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin, .playbtn.wait i::after { animation-duration: 4s; } }
+  .fld { margin-bottom: 12px; } .fld .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 5px; } .fld .head label { margin: 0; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .chips button { border: 1px solid var(--line2); background: none; border-radius: 99px; padding: 3px 11px; font-size: 13px; color: var(--muted); } .chips button:hover { color: var(--text); }
+  details > summary { cursor: pointer; color: var(--muted); } details[open] > summary { margin-bottom: 12px; }
+  .vers { list-style: none; padding: 0; margin: 0; } .vers li { padding: 6px 0; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
+  .tile { color: var(--text); text-decoration: none; } .tile img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px; background: #000; display: block; margin-bottom: 8px; } .tile:hover b { text-decoration: underline; } .tile b { font-weight: 600; display: block; }
+  .stream { display: flex; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); align-items: center; color: var(--text); text-decoration: none; } .stream:hover b { text-decoration: underline; }
+  .steps { list-style: none; padding: 0; margin: 20px 0; } .steps li { padding: 5px 0; color: var(--muted); display: flex; gap: 12px; align-items: center; } .steps li.cur { color: var(--text); font-weight: 600; } .steps li > span { width: 20px; text-align: center; color: var(--ok); }
+  pre { white-space: pre-wrap; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 12px; max-height: 320px; overflow: auto; font: 12px/1.5 Consolas, monospace; margin: 0; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #111; padding: 10px 18px; border-radius: 10px; z-index: 20; max-width: min(560px, 90vw); }
+  @media (max-width: 860px) {
+    .card.short, .card.long { grid-template-columns: minmax(0, 1fr); } .card.short .left { max-width: 270px; margin: 0 auto; width: 100%; }
+    main { padding: 22px 16px 80px; } .bar { padding: 10px 16px; } .scenes li { grid-template-columns: 112px minmax(0, 1fr); }
+    .scenes.edit li { grid-template-columns: 1fr 1fr auto; } .scenes.edit li > span { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="#plan">Shorts <b>Studio</b></a>
+  <nav>
+    <a href="#plan">Plan a stream</a><a href="#clip">Make one video</a><a href="#videos">My videos</a>
+  </nav>
+  <a id="jobPill" class="btn sm" hidden></a>
+</div></header>
+<main id="main"></main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const enc = encodeURIComponent;
+const hms = s => { s = Math.round(Math.max(0, s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const exact = s => { const t = Math.round(s * 10) / 10, f = Math.round((t % 1) * 10); return hms(Math.floor(t)) + (f ? "." + f : ""); };
+const parseTime = t => { if (!/^\d+(:[0-5]?\d){0,2}(\.\d+)?$/.test(t.trim())) return NaN; return t.trim().split(":").reduce((a, p) => a * 60 + parseFloat(p), 0); };
+const ago = s => s < 60 ? Math.max(0, Math.round(s)) + " sec" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " sec";
+const fileName = t => (t.replace(/#\w+/g, "").replace(/[^\p{L}\p{N} _-]+/gu, "").replace(/\s+/g, " ").trim().slice(0, 70) || "video");
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, {method, headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 401) { location.reload(); throw new Error("Please log in again."); }
+  if (!r.ok) { let m = r.statusText; try { const d = (await r.json()).detail; m = typeof d === "string" ? d : "Please check what you filled in."; } catch {} throw new Error(m); }
+  return r.json();
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 5000); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select();
+    const ok = document.execCommand("copy"); t.remove(); if (!ok) throw new Error("Copy was blocked by the browser. Select the text and press Ctrl+C."); }
+}
+function askNotify() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
+function notify(title, body) { toast(title); if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification(title, {body}); }
+
+// ------------------------------------------------------------ pages (#plan, #clip, #videos, #stream/NAME, #job/ID)
+let page = "", stream = null, jobs = [], prompts = {};
+function route() {
+  const [p, ...rest] = (location.hash.slice(1) || "plan").split("/"), arg = decodeURIComponent(rest.join("/"));
+  page = p; stopAll();
+  $$("nav a").forEach(a => { const on = a.hash === "#" + p || (p === "stream" && a.hash === "#videos"); a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  scrollTo(0, 0);
+  ({plan: showPlan, clip: showClip, videos: showVideos, stream: () => showStream(arg), job: () => showJob(arg)}[p] || showPlan)();
+}
+addEventListener("hashchange", route);
+
+// ------------------------------------------------------------ the stream: link or upload (shared by both forms)
+let shared = false;          // opened through the share link
+let src = {tab: "url", url: "", file: null, path: "", project: null, projectTitle: ""};
+function sourceHtml(withPart) {
+  if (src.project) return `<div class="row"><span class="grow"><b>${esc(src.projectTitle)}</b></span><button class="btn sm" type="button" data-src="clear">Use another stream</button></div>`;
+  return `<div class="seg" role="group" aria-label="Where is the stream">
+      <button type="button" data-src="url" aria-pressed="${src.tab === "url"}">YouTube link</button>
+      <button type="button" data-src="file" aria-pressed="${src.tab === "file"}">Upload a video</button></div>
+    <div ${src.tab === "url" ? "" : "hidden"}>
+      <input type="text" id="url" aria-label="YouTube link" value="${esc(src.url)}" placeholder="https://www.youtube.com/live/..." autocomplete="off">
+      ${withPart ? `<details style="margin-top:12px"><summary>Use only a part of the stream (faster)</summary>
+        <div class="times"><div><label class="f" for="pf">From</label><input type="text" id="pf" placeholder="12:30"></div>
+        <div><label class="f" for="pt">To</label><input type="text" id="pt" placeholder="1:05:00"></div></div></details>` : ""}
+    </div>
+    <div ${src.tab === "file" ? "" : "hidden"}>
+      <button type="button" class="drop" id="drop">${src.file ? `<b>${esc(src.file.name)}</b><br>${(src.file.size / 1e9).toFixed(2)} GB. Click to choose another video.` : "Drop the video here, or click to choose it"}</button>
+      <input type="file" id="file" accept="video/*,.mkv" hidden>
+      <details style="margin-top:12px" ${shared ? "hidden" : ""}><summary>Very big file? Give its location on this PC instead</summary>
+        <input type="text" id="path" aria-label="Location of the file" value="${esc(src.path)}" placeholder="D:\\OBS\\my stream.mp4"></details>
+    </div>`;
+}
+function wireSource(withPart) {
+  const box = $("#source"); box.innerHTML = sourceHtml(withPart);
+  const keep = () => { if ($("#url")) { src.url = $("#url").value; src.path = $("#path").value; } };
+  box.oninput = keep;
+  $$("[data-src]", box).forEach(b => b.onclick = () => { keep(); if (b.dataset.src === "clear") src.project = null; else src.tab = b.dataset.src; wireSource(withPart); });
+  const drop = $("#drop"); if (!drop) return;
+  const pick = f => { if (f) { keep(); src.file = f; src.path = ""; wireSource(withPart); } };
+  drop.onclick = () => $("#file").click();
+  $("#file").onchange = e => pick(e.target.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = e => { e.preventDefault(); pick(e.dataTransfer.files[0]); };
+}
+async function readSource(say) {
+  if (src.project) return {project: src.project};
+  if (src.tab === "url") { if (!src.url.trim()) throw new Error("Paste the YouTube link first."); return {url: src.url.trim()}; }
+  if (src.path.trim()) return {video: src.path.trim()};
+  if (!src.file) throw new Error("Choose a video first.");
+  if (src.file.saved) return {video: src.file.saved};
+  const f = src.file, size = 16 * 1024 * 1024;
+  f.upId ||= [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, "0")).join(""); f.upAt ||= 0;
+  while (!f.saved) {                                  // in pieces; a failed piece is sent again, up to 5 times
+    let r, left = 5;
+    for (;;) {
+      say(`Uploading: ${Math.floor(100 * f.upAt / f.size)}%`);
+      try { r = await fetch(`/api/upload/${f.upId}?name=${enc(f.name)}&start=${f.upAt}&total=${f.size}`, {method: "POST", body: f.slice(f.upAt, f.upAt + size)}); } catch { r = null; }
+      if (r?.ok) break;
+      if (r && r.status < 500) { f.upAt = 0; throw new Error((await r.json().catch(() => ({}))).detail || "The upload failed. Try again."); }
+      if (!--left) throw new Error("The connection was lost. Press the button again to continue the upload.");
+      await new Promise(ok => setTimeout(ok, 3000));
+    }
+    const d = await r.json(); if (d.path) f.saved = d.path; else f.upAt = d.next;
+  }
+  return {video: f.saved};
+}
+function wireForm(path, build) {
+  const form = $("form"), btn = $("button[type=submit]", form), err = $(".err", form), name = btn.textContent;
+  form.onsubmit = async e => {
+    e.preventDefault(); askNotify(); err.textContent = ""; btn.disabled = true;
+    try { const extra = build(); const body = {...await readSource(t => btn.textContent = t), ...extra};
+      const j = await api(path, "POST", body); jobs.unshift(j); location.hash = "#job/" + j.id; }
+    catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = name; }
+  };
+}
+const radio = (name, value, title, text, on) => `<label><input type="radio" name="${name}" value="${value}" ${on ? "checked" : ""}><b>${title}</b><span>${text}</span></label>`;
+
+function showPlan() {
+  $("#main").innerHTML = `<form class="form" novalidate>
+    <h1>Plan videos from a stream</h1>
+    <p class="muted" style="margin-bottom:22px">The AI watches your stream and suggests videos. You check each one, then convert only the ones you like.</p>
+    <div class="step"><h3>Your stream</h3><div id="source"></div></div>
+    <div class="step"><h3>What do you want?</h3><div class="kinds">
+      ${radio("kinds", "both", "Both", "Shorts and a long video", true)}${radio("kinds", "short", "Shorts", "Vertical, up to 1 minute")}${radio("kinds", "long", "Long video", "Best parts with chapters")}</div>
+      <div id="nBox" class="row" style="margin-top:14px"><label for="n">How many Shorts?</label><select id="n" style="width:80px">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option ${n === 5 ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>
+    <div class="step"><h3><label for="prompt">Anything special? <span class="muted" style="font-weight:400">(optional)</span></label></h3>
+      <textarea id="prompt" placeholder="For example: only police chases, or funny moments with Lucia"></textarea></div>
+    <button class="btn main" type="submit">Plan my videos</button><p class="err" role="alert"></p></form>`;
+  wireSource(true);
+  $$("input[name=kinds]").forEach(r => r.onchange = () => $("#nBox").hidden = r.value === "long" && r.checked);
+  wireForm("/api/plan", () => ({kinds: $("input[name=kinds]:checked").value, n_shorts: +$("#n").value, prompt: $("#prompt").value,
+    part_from: $("#pf")?.value || "", part_to: $("#pt")?.value || ""}));
+}
+function showClip() {
+  $("#main").innerHTML = `<form class="form" novalidate>
+    <h1>Make one video from a moment you know</h1>
+    <p class="muted" style="margin-bottom:22px">Tell the AI when it happens and what happens. It finds the exact start and end.</p>
+    <div class="step"><h3>Your stream</h3><div id="source"></div></div>
+    <div class="step"><h3>When does it happen?</h3><div class="times">
+      <div><label class="f" for="time">Time in the stream</label><input type="text" id="time" placeholder="26:50" autocomplete="off"></div>
+      <div><label class="f" for="end">End time (optional)</label><input type="text" id="end" placeholder="28:10" autocomplete="off"></div></div>
+      <p class="muted small" style="margin-top:8px">Without an end time, the AI looks around that time and chooses the cut. With an end time, it uses exactly your times.</p></div>
+    <div class="step"><h3><label for="prompt">What happens there?</label></h3>
+      <textarea id="prompt" placeholder="For example: Lucia does not let Jason go alone"></textarea></div>
+    <div class="step"><h3>What should it be?</h3><div class="kinds">
+      ${radio("kind", "short", "Short", "Vertical, usually under 1 minute", true)}${radio("kind", "long", "Long video", "Normal video with the whole story")}</div></div>
+    <button class="btn main" type="submit">Find this moment</button><p class="err" role="alert"></p></form>`;
+  wireSource(false);
+  wireForm("/api/clip", () => { const time = $("#time").value.trim(), prompt = $("#prompt").value.trim();
+    if (!time) throw new Error("Write the time in the stream, for example 26:50.");
+    if (!prompt && !$("#end").value.trim()) throw new Error("Write a few words about what happens there.");
+    return {time, end: $("#end").value.trim(), prompt, kind: $("input[name=kind]:checked").value}; });
+}
+
+// ------------------------------------------------------------ my videos
+async function showVideos() {
+  const ps = await api("/api/projects"); if (page !== "videos") return;
+  const done = ps.flatMap(p => p.finished.map(f => ({...f, p}))).sort((a, b) => b.created.localeCompare(a.created));
+  const many = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  $("#main").innerHTML = `<h1>My videos</h1>
+    ${done.length ? `<h2>Finished</h2><div class="grid">${done.map(f => `<a class="tile" href="#stream/${enc(f.p.name)}/${f.id}">
+      ${f.cover ? `<img loading="lazy" alt="" src="/files/${f.cover.split("/").map(enc).join("/")}">` : ""}<b>${esc(f.title)}</b>
+      <span class="muted small">${f.kind === "short" ? "Short" : "Long video"}, ${hms(f.length)}</span></a>`).join("")}</div>` : ""}
+    <h2>Streams</h2>${ps.map(p => `<a class="stream" href="#stream/${enc(p.name)}"><span class="grow"><b>${esc(p.title)}</b><br>
+      <span class="muted small">${partText(p)}${esc(p.date)}</span></span>
+      <span class="muted small">${[p.ideas && many(p.ideas, "idea"), p.finished.length && p.finished.length + " finished"].filter(Boolean).join(", ") || "no videos yet"}</span></a>`).join("")
+      || `<p class="muted">Nothing here yet. <a href="#plan">Plan your first stream</a>.</p>`}`;
+}
+const partText = p => p.part ? `Part ${hms(p.part[0])} to ${p.part[1] ? hms(p.part[1]) : "the end"}, ` : "";
+
+// ------------------------------------------------------------ one stream with its videos
+async function showStream(arg) {
+  const [name, focus] = arg.split("/");
+  try { stream = await api("/api/projects/" + enc(name)); } catch (e) { $("#main").innerHTML = `<h1>Stream not found</h1><p><a href="#videos">Back to my videos</a></p>`; return; }
+  if (page !== "stream") return;
+  const of = k => stream.items.filter(i => i.kind === k), S = of("short"), L = of("long");
+  $("#main").innerHTML = `<h1>${esc(stream.title)}</h1>
+    <p class="muted">${partText(stream)}${stream.url ? `<a href="${esc(stream.url)}" target="_blank" rel="noopener">Open on YouTube</a>` : "Video from this PC"}</p>
+    <div class="row" style="margin-top:14px"><button class="btn sm" data-more="plan">Get more ideas</button><button class="btn sm" data-more="clip">Make one video from a time</button></div>
+    ${stream.note ? `<p class="muted" style="margin-top:18px">${esc(stream.note)}</p>` : ""}
+    ${S.length ? `<h2>Shorts (${S.length})</h2><div id="S"></div>` : ""}${L.length ? `<h2>Long videos (${L.length})</h2><div id="L"></div>` : ""}
+    ${stream.items.length ? "" : `<p class="muted" style="margin-top:30px">No videos planned from this stream yet.</p>`}`;
+  $$("[data-more]").forEach(b => b.onclick = () => { src.project = stream.name; src.projectTitle = stream.title; location.hash = "#" + b.dataset.more; });
+  S.forEach(i => $("#S").append(makeCard(i))); L.forEach(i => $("#L").append(makeCard(i)));
+  if (focus) { const c = $("#i-" + CSS.escape(focus)); if (c) { c.scrollIntoView({block: "start"}); c.classList.add("flash"); } }
+}
+const jobOf = id => jobs.find(j => j.item === id && (j.status === "queued" || j.status === "running"));
+const url = (i, tail = "") => `/api/items/${enc(stream.name)}/${i.id}${tail}`;
+const fileUrl = rel => "/files/" + rel.split("/").map(enc).join("/");
+
+function makeCard(i) {
+  const el = document.createElement("article"); el.className = "card " + i.kind; el.id = "i-" + i.id; el.item = i;
+  el.view = i.versions.length && !i.changed ? "done" : "cut"; draw(el); return el;
+}
+function swap(i) {                      // new data for one video: redraw only its card
+  const old = $("#i-" + i.id), at = stream.items.findIndex(x => x.id === i.id); if (at >= 0) stream.items[at] = i;
+  if (old) { stop(old); old.replaceWith(makeCard(i)); }
+}
+function draw(el) {
+  const i = el.item, v = i.versions[i.versions.length - 1], job = jobOf(i.id), dis = job ? "disabled" : "", off = stream.offset, lc = i.last_change;
+  const left = el.view === "done" && v ? `<div class="${i.kind === "short" ? "phone" : "wide"}"><video class="fin" controls preload="none" ${v.cover ? `poster="${fileUrl(v.cover)}"` : ""} src="${fileUrl(v.video)}"></video></div>` : previewHtml(i);
+  el.innerHTML = `<div class="left">
+      ${v ? `<div class="seg view" role="group" aria-label="What to watch"><button data-view="done" aria-pressed="${el.view === "done"}">Finished video</button><button data-view="cut" aria-pressed="${el.view !== "done"}">Preview</button></div>` : ""}
+      ${left}</div>
+    <div>
+      <div class="meta"><span>${i.kind === "short" ? "Short" : "Long video"}</span><span>${hms(i.length)}${i.kind === "long" ? " of gameplay" : ""}</span>
+        ${i.score ? `<span>AI score ${i.score}/10</span>` : ""}${v ? `<span class="ok">Finished${i.versions.length > 1 ? `, version ${v.n}` : ""}</span>` : ""}
+        ${i.music ? `<span class="bad">May have copyrighted music</span>` : ""}${i.too_long ? `<span class="bad">Over 3 minutes: too long for a Short</span>` : ""}</div>
+      <input type="text" class="title" data-save="title" aria-label="Title" maxlength="100" value="${esc(i.title)}" ${dis}>
+      <p style="margin-top:6px">${esc(i.about)}</p>
+      ${job ? `<div class="busy" style="margin-top:16px"><div class="spin"></div><div data-busy>${busyText(job)}</div></div>` : ""}
+      ${!job && i.error ? `<div class="msg fail">That did not work: ${esc(i.error)}</div>` : ""}
+      ${!job && lc ? (lc.summary ? `<div class="msg good">${esc(lc.summary)} ${i.can_undo ? `<button class="link" data-act="undo">Undo</button>` : ""}</div>` : "") + (lc.cannot_do ? `<div class="msg warn">Not done: ${esc(lc.cannot_do)}</div>` : "") : ""}
+      <div class="sec"><h3>${i.kind === "short" ? "Scenes in this video" : "Chapters in this video"}</h3><div data-scenes></div></div>
+      <div class="sec row">${!v || i.changed
+        ? `<button class="btn main" data-act="convert" ${dis}>${v ? "Convert again with the changes" : "Convert to video"}</button>` : ""}
+        ${v ? `<a class="btn ${i.changed ? "" : "main"}" download="${esc(fileName(i.title))}.mp4" href="${fileUrl(v.video)}">Download video</a>
+          ${v.cover ? `<a class="btn" download="${esc(fileName(i.title))}.jpg" href="${fileUrl(v.cover)}">Download thumbnail</a>` : ""}${shared ? "" : `<button class="btn" data-act="open">Open folder</button>`}` : ""}
+        ${!v ? `<button class="btn" data-act="delete" ${dis}>Remove</button>` : ""}</div>
+      ${v ? "" : `<p class="muted small" style="margin-top:8px">Converting adds your layout, ${i.kind === "short" ? "the red text on top" : "chapter titles, an opening teaser"}, better picture and sound, and your end screen.</p>`}
+      <div class="sec"><h3><label for="c-${i.id}">Change something</label></h3>
+        <textarea id="c-${i.id}" data-prompt placeholder="For example: start when he gets out of the car, and remove the last 5 seconds" ${dis}>${esc(prompts[i.id] || "")}</textarea>
+        <div class="chips">${["Cut the boring part at the start", "End it right after the action", "Make it brighter", "Give me a funnier title"].map(t => `<button type="button" data-chip ${dis}>${t}</button>`).join("")}</div>
+        <div class="row" style="margin-top:10px"><button class="btn" data-act="change" ${dis}>${v && i.kind === "short" ? "Change and remake the video" : "Change it"}</button>
+          ${i.can_undo && !lc ? `<button class="link" data-act="undo" ${dis}>Undo last change</button>` : ""}</div></div>
+      <div class="sec"><details ${v ? "open" : ""}><summary>For YouTube: title, description and tags</summary>${youtubeHtml(i, dis)}</details></div>
+      ${i.versions.length > 1 ? `<div class="sec"><details><summary>All ${i.versions.length} versions</summary><ul class="vers">${[...i.versions].reverse().map(x => `<li><b>Version ${x.n}</b>
+        <span class="grow muted small">${esc(x.change)} (${hms(x.length)})</span><a class="small" target="_blank" href="${fileUrl(x.video)}">Watch</a><a class="small" download="${esc(fileName(i.title))} v${x.n}.mp4" href="${fileUrl(x.video)}">Download</a>
+        ${x.n !== v.n ? `<button class="link small" data-act="restore" data-n="${x.n}" ${dis}>Go back to this</button>` : ""}</li>`).join("")}</ul></details></div>` : ""}
+      ${v ? `<div class="sec"><button class="link small" data-act="delete" ${dis}>Remove from this page</button></div>` : ""}
+    </div>`;
+  drawScenes(el, false); wirePreview(el);
+}
+function youtubeHtml(i, dis) {
+  const f = (label, key, html, copy) => `<div class="fld"><div class="head"><label class="f" for="${key}-${i.id}">${label}</label><button type="button" class="btn sm" data-copy="${copy}">Copy</button></div>${html}</div>`;
+  return f("Title", "title2", `<input type="text" id="title2-${i.id}" data-save="title" maxlength="100" value="${esc(i.title)}" ${dis}>`, "title")
+    + f("Description", "description", `<textarea id="description-${i.id}" data-save="description" style="min-height:104px" ${dis}>${esc(i.description)}</textarea>
+        <p class="muted small" style="margin-top:5px">Copy also adds ${i.versions.length && i.versions.at(-1).chapters.length ? "the chapters and " : ""}${esc(i.hashtags.join(" "))}</p>`, "description")
+    + (i.tags.length ? f("Tags", "tags", `<input type="text" id="tags-${i.id}" readonly value="${esc(i.tags.join(", "))}">`, "tags") : "")
+    + (i.kind === "short" ? `<div class="fld"><label class="f" for="hook-${i.id}">Red text on the video</label><input type="text" id="hook-${i.id}" data-save="hook" maxlength="60" value="${esc(i.hook)}" ${dis}></div>`
+      : `<div class="fld"><label class="f" for="thumb-${i.id}">Text on the thumbnail</label><input type="text" id="thumb-${i.id}" data-save="thumbnail_text" maxlength="40" value="${esc(i.thumbnail_text)}" ${dis}></div>`);
+}
+function drawScenes(el, edit) {
+  const i = el.item, box = $("[data-scenes]", el), off = stream.offset, busy = jobOf(i.id);
+  const tag = c => c.speed !== 1 ? ` <span class="muted small">(${c.speed < 1 ? "slow motion" : "fast"})</span>` : "";
+  box.innerHTML = edit
+    ? `<ul class="scenes edit">${i.cuts.map((c, n) => `<li data-n="${n}"><input type="text" data-k="start" aria-label="Start of scene ${n + 1}" value="${exact(c.start + off)}"><input type="text" data-k="end" aria-label="End of scene ${n + 1}" value="${exact(c.end + off)}"><span>${esc(c.label)}${tag(c)}</span><button class="btn sm" data-act="dropScene">Remove</button></li>`).join("")}</ul>
+       <div class="row" style="margin-top:8px"><button class="btn sm" data-act="saveScenes">Save times</button><button class="link small" data-act="cancelScenes">Cancel</button></div>`
+    : `<ul class="scenes">${i.cuts.map((c, n) => `<li data-n="${n}"><button class="t" data-act="scene" title="Play this scene">${hms(c.start + off)} to ${hms(c.end + off)}</button>
+        <span>${i.kind === "long" ? `<b style="font-weight:600">${esc(c.label)}</b>${c.about ? `<br><span class="muted small">${esc(c.about)}</span>` : ""}` : esc(c.label)}${tag(c)}</span></li>`).join("")}</ul>
+       <button class="link small" data-act="editScenes" ${busy ? "disabled" : ""}>Edit the times myself</button>`;
+}
+
+// ------------------------------------------------------------ preview: plays exactly the chosen scenes, one after another
+const light = {darker: .85, normal: 1, brighter: 1.2, much_brighter: 1.45};
+function previewHtml(i) {
+  const p = i.pieces[0], poster = `/api/frame/${enc(stream.name)}?t=${(p.start + Math.min(2, (p.end - p.start) / 2)).toFixed(1)}`;
+  const vid = `<video class="cut" playsinline preload="none" poster="${poster}" style="filter:brightness(${light[i.brightness] || 1})"></video><button class="playbtn" data-act="play" aria-label="Play the preview"><i></i></button>`;
+  return `<div class="${i.kind === "short" ? "phone" : "wide"}">${i.kind === "short" ? `<img class="bgimg" alt="" loading="lazy" src="${poster}">${vid.replace("<button", `<div class="hook"><span>${esc(i.hook)}</span></div><button`)}` : vid}</div>
+    <div class="ctl"><span data-now>0:00</span><input type="range" min="0" max="${i.length}" step="0.1" value="0" aria-label="Position in the preview"><span>${hms(i.length)}</span></div>`;
+}
+function wirePreview(el) {
+  const i = el.item, v = $("video.cut", el); if (!v) return;
+  const P = i.pieces, before = P.map((_, n) => P.slice(0, n).reduce((a, p) => a + (p.end - p.start) / p.speed, 0));
+  const btn = $(".playbtn", el), range = $(".ctl input", el), now = $("[data-now]", el); let at = -1, want = 0;
+  const link = n => `/api/preview/${enc(stream.name)}?start=${P[n].start.toFixed(2)}&end=${P[n].end.toFixed(2)}`;
+  const show = s => { btn.classList.toggle("wait", s === "wait"); $("i", btn).style.visibility = s === "play" ? "hidden" : ""; btn.setAttribute("aria-label", s === "play" ? "Pause the preview" : "Play the preview"); };
+  el.seek = (n, t, play = true) => {              // t = seconds inside piece n
+    $$("video").forEach(o => o !== v && o.pause());
+    if (n !== at) { at = n; want = t; show("wait"); v.src = link(n); v.load();
+      if (P[n + 1]) fetch(link(n + 1), {headers: {Range: "bytes=0-1"}}).catch(() => {}); }
+    else v.currentTime = t;
+    if (play) v.play().catch(() => {});
+  };
+  v.onloadedmetadata = () => { v.playbackRate = P[at].speed; if (want) v.currentTime = want; want = 0; };
+  v.onplaying = () => show("play"); v.onpause = () => { if (!v.ended) show("stop"); }; v.onwaiting = () => show("wait");
+  v.onerror = () => { if (v.getAttribute("src")) { show("stop"); at = -1; toast("The preview could not be made. Is the stream video still on this PC?"); } };
+  v.onended = () => P[at + 1] ? el.seek(at + 1, 0) : (show("stop"), at = -1);
+  v.ontimeupdate = () => { if (at < 0) return; const s = P[at].start + v.currentTime, t = before[at] + v.currentTime / P[at].speed;
+    now.textContent = hms(t); range.value = t; let hit = false;
+    $$(".scenes:not(.edit) li", el).forEach(li => { const c = i.cuts[li.dataset.n], on = !hit && s >= c.start - .05 && s < c.end && c.speed === P[at].speed; hit = hit || on; li.classList.toggle("now", on); }); };
+  range.onchange = () => { const t = +range.value; let n = P.length - 1; while (n > 0 && before[n] > t) n--; el.seek(n, (t - before[n]) * P[n].speed); };
+  el.toggle = () => at < 0 ? el.seek(0, 0) : v.paused ? v.play().catch(() => {}) : v.pause();
+  el.scene = c => { const n = P.findIndex(p => c.start >= p.start - .05 && c.end <= p.end + .05 && p.speed === c.speed); if (n >= 0) el.seek(n, Math.max(0, c.start - P[n].start)); };
+}
+const stop = el => $$("video", el).forEach(v => { v.pause(); v.onerror = null; v.removeAttribute("src"); v.load(); });
+const stopAll = () => stop($("#main"));
+
+// ------------------------------------------------------------ everything you can press on a card
+$("#main").addEventListener("click", async e => {
+  const b = e.target.closest("button"), el = e.target.closest("article"); if (!b || !el) return;
+  const i = el.item, act = b.dataset.act;
+  try {
+    if (b.dataset.view) { el.view = b.dataset.view; stop(el); draw(el); }
+    else if ("chip" in b.dataset) { const t = $("[data-prompt]", el); t.value = (t.value.trim() ? t.value.trim() + ". " : "") + b.textContent; prompts[i.id] = t.value; t.focus(); }
+    else if (b.dataset.copy) { const text = {title: i.title, description: i.upload_description, tags: i.tags.join(", ")}[b.dataset.copy];
+      await copy(text); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); }
+    else if (act === "play") el.toggle();
+    else if (act === "scene") { if (el.view === "done") { el.view = "cut"; stop(el); draw(el); } el.scene(i.cuts[b.closest("li").dataset.n]); }
+    else if (act === "convert" || act === "change") { askNotify();
+      const text = $("[data-prompt]", el).value.trim(); if (act === "change" && !text) throw new Error("Write what you want to change first.");
+      b.disabled = true;
+      let j; try { j = await api(url(i, "/" + act), "POST", act === "change" ? {prompt: text} : undefined); } catch (x) { b.disabled = false; throw x; }
+      if (act === "change") delete prompts[i.id]; jobs.unshift(j); seen[j.id] = j.status; stop(el); draw(el); pill(); }
+    else if (act === "undo") swap(await api(url(i, "/undo"), "POST"));
+    else if (act === "restore") { swap(await api(url(i, "/undo?to=" + b.dataset.n), "POST")); toast(`Back to version ${b.dataset.n}. Convert again to make it the newest one.`); }
+    else if (act === "open") await api(`/api/open/${enc(stream.name)}/${i.id}`, "POST");
+    else if (act === "delete") { if (!confirm(i.versions.length ? "Remove this video from the page? The finished file stays in its folder." : "Remove this idea?")) return;
+      await api(url(i), "DELETE"); stop(el); el.remove(); stream.items = stream.items.filter(x => x.id !== i.id); }
+    else if (act === "editScenes") drawScenes(el, true);
+    else if (act === "cancelScenes") drawScenes(el, false);
+    else if (act === "dropScene") { if ($$(".scenes.edit li", el).length < 2) throw new Error("Keep at least one scene."); b.closest("li").remove(); }
+    else if (act === "saveScenes") { const cuts = $$(".scenes.edit li", el).map(li => { const c = {...i.cuts[li.dataset.n]};
+        for (const k of ["start", "end"]) { const box = $(`[data-k=${k}]`, li), t = parseTime(box.value); if (isNaN(t)) throw new Error(`"${box.value}" is not a time. Write it like 12:30.`);
+          if (box.value.trim() !== box.defaultValue) c[k] = t - stream.offset; }
+        if (c.end <= c.start) throw new Error("The end of a scene must be after its start."); return c; });
+      swap(await api(url(i), "PATCH", {cuts})); }
+  } catch (x) { toast(x.message); }
+});
+$("#main").addEventListener("input", e => { const el = e.target.closest("article"); if (el && "prompt" in e.target.dataset) prompts[el.item.id] = e.target.value; });
+$("#main").addEventListener("change", async e => {
+  const k = e.target.dataset.save, el = e.target.closest("article"); if (!k || !el) return;
+  const value = e.target.value.trim(); if (!value && k === "title") { e.target.value = el.item.title; return toast("The title can't be empty."); }
+  try { const was = el.item.changed, i = await api(url(el.item), "PATCH", {[k]: value});
+    const at = stream.items.findIndex(x => x.id === i.id); stream.items[at] = el.item = i;
+    if (k === "title") $$("[data-save=title]", el).forEach(x => x.value = i.title);
+    if (k === "hook" && $(".hook span", el)) $(".hook span", el).textContent = i.hook;
+    if (was !== i.changed) swap(i); else toast("Saved"); }
+  catch (x) { toast(x.message); }
+});
+
+// ------------------------------------------------------------ progress
+const seen = {};
+function plain(j) {                      // the newest log line in simple words
+  const l = (j.log || []).slice(-3).join("\n");
+  if (j.status === "queued") return "Waiting for the video before it.";
+  if (/Gemini busy|limit|503|429|unavailable|switching to/i.test(l)) return "The AI is busy right now. It tries again by itself.";
+  if (/timed out|network|retrying/i.test(l)) return "The connection is slow. It tries again by itself.";
+  if (/Getting|Download/i.test(l)) return "Getting the video. A long stream can take a few minutes.";
+  if (/watching|part \d/i.test(l)) return "The AI is watching. This is the longest step.";
+  if (/needs a look/i.test(l)) return "The AI is watching this part of the stream.";
+  if (/finished video|Short \d|Video \d|chapters|rendered|ch\d\d|teaser/i.test(l)) return "Making the finished video.";
+  if (/Understanding/i.test(l)) return "The AI is reading your change.";
+  return "Working on it.";
+}
+const busyText = j => `<b>${j.status === "queued" ? "Waiting" : j.what === "change" ? "Changing it" : "Converting"}</b><br><span class="muted small">${plain(j)} ${j.started ? ago(j.now - j.started) : ""}</span>`;
+function pill() {
+  const live = jobs.filter(j => j.status === "running" || j.status === "queued"), p = $("#jobPill"); p.hidden = !live.length;
+  if (live.length) { const j = live.find(x => x.status === "running") || live[0]; p.innerHTML = `<span class="spin" style="width:14px;height:14px;border-width:2px"></span>${live.length > 1 ? live.length + " in progress" : "1 in progress"}`; p.href = "#job/" + j.id; }
+}
+async function poll() {
+  try {
+    jobs = await api("/api/jobs"); pill();
+    for (const j of jobs) {
+      const was = seen[j.id]; seen[j.id] = j.status;
+      const here = page === "stream" && stream && j.project === stream.name && j.item, card = here && $("#i-" + j.item);
+      if (card && (j.status === "running" || j.status === "queued")) { const t = $("[data-busy]", card); if (t) t.innerHTML = busyText(j); }
+      if (!was || was === j.status || !(j.status === "done" || j.status === "failed")) continue;
+      notify(j.status === "done" ? {plan: "Your video ideas are ready", clip: "Your video is ready to check", convert: "Your video is finished", change: "Your change is done"}[j.what] || "Finished" : "Something went wrong", j.title);
+      if (card) { const d = await api("/api/projects/" + enc(stream.name)), i = d.items.find(x => x.id === j.item); if (i) swap(i); }
+      if (page === "videos") showVideos();
+    }
+    if (page === "job") drawJob();
+  } catch (e) { /* the app is restarting */ }
+}
+let watching = null;
+function showJob(id) { watching = {id, len: 0, lines: [], live: false}; $("#main").innerHTML = `<div class="form" id="job"><p class="muted">Loading...</p></div>`; drawJob(); }
+async function drawJob() {
+  const w = watching, box = $("#job"); if (!box || !w) return;
+  let j; try { j = await api(`/api/jobs/${w.id}?since=${w.len}`); } catch { box.innerHTML = `<h1>This job is gone</h1><p class="muted">The app was restarted. <a href="#videos">See my videos</a></p>`; return; }
+  if (w !== watching || page !== "job") return;
+  if (j.log_len > w.len) { w.lines.push(...j.log); w.len = j.log_len; }
+  const goto = j.project && "#stream/" + enc(j.project) + (j.item ? "/" + j.item : "");
+  if (j.status === "queued" || j.status === "running") w.live = true;
+  if (j.status === "done" && w.live && goto) { location.replace(goto); return; }
+  const steps = w.lines.filter(l => l.startsWith("==>")).map(l => l.slice(3).trim()), run = j.status === "running", open = $("details", box)?.open;
+  let part = ""; const total = w.lines.map(l => l.match(/AI watching (\d+) parts/)).filter(Boolean).pop(), got = new Set(w.lines.map(l => l.match(/part (\d+)\/\d+ .*: \d+ moments/)?.[1]).filter(Boolean)).size;
+  if (total && run) part = ` ${got} of ${total[1]} parts of the stream watched.`;
+  box.innerHTML = `<h1>${esc(j.title)}</h1>
+    ${j.status === "failed" ? `<div class="msg fail">${esc(j.error)}</div><p style="margin-top:16px"><a class="btn" href="#${j.what === "clip" ? "clip" : "plan"}">Try again</a></p>`
+      : j.status === "done" ? `<p>Finished.</p><p style="margin-top:16px"><a class="btn main" href="${goto || "#videos"}">See the result</a></p>`
+      : `<p class="muted">${plain({...j, log: w.lines})}${part} You can leave this page: you get a message when it is ready.</p>`}
+    <ul class="steps">${steps.map((s, n) => n === steps.length - 1 && run ? `<li class="cur"><div class="spin"></div>${esc(s)}</li>` : `<li><span>${n === steps.length - 1 && j.status === "failed" ? "" : "✓"}</span>${esc(s)}</li>`).join("")}</ul>
+    ${j.started ? `<p class="muted small">${run ? "Running for" : "Took"} ${ago((run ? j.now : j.finished) - j.started)}</p>` : ""}
+    <details style="margin-top:18px" ${open ? "open" : ""}><summary>Technical details</summary><pre>${esc(w.lines.slice(-300).join("\n"))}</pre></details>`;
+}
+
+(async () => { try { shared = (await api("/api/me")).shared; jobs = await api("/api/jobs"); jobs.forEach(j => seen[j.id] = j.status); pill(); } catch {} route(); setInterval(poll, 2500); })();
+</script>
+</body>
+</html>

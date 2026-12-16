@@ -1,0 +1,10 @@
+numpy
+yt-dlp[default]
+google-genai
+python-dotenv
+faster-whisper
+indic-transliteration
+fastapi
+uvicorn
+python-multipart
+openai
